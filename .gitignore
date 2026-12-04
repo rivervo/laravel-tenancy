@@ -1,2 +1,3 @@
+/target
 database/test_tenant_*
 database/custom_test_db*

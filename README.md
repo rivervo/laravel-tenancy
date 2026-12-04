@@ -15,7 +15,7 @@
 - [Commands](#commands)
 - [Testing](#testing)
 - [Differences from PHP](#differences-from-php)
-- [Not yet ported (planned for 0.2)](#not-yet-ported-planned-for-02)
+- [Not yet ported (planned for a later release)](#not-yet-ported-planned-for-a-later-release)
 - [License](#license)
 
 ## Installation
@@ -29,11 +29,13 @@ Register the service provider in `src/app.rs` with your tenant migrations, PHP's
 ```rust
 use laravel_tenancy::TenancyServiceProvider;
 
+laravel::db::migrations!(fn tenant_migrations = "database/migrations/tenant");
+
 Application::configure()
     .with_providers(|providers| {
         providers.add(
             TenancyServiceProvider::new()
-                .tenant_migrations(laravel::db::migrations!("database/migrations/tenant")),
+                .tenant_migrations(tenant_migrations()),
         );
     })
 ```
@@ -148,7 +150,7 @@ The tests create SQLite tenant databases under `database/` and delete them.
 - Template connections must be given as a URL.
 - Unidentified tenants fail with an error rather than an `$onFail` callback.
 
-## Not yet ported (planned for 0.2)
+## Not yet ported (planned for a later release)
 
 - The cache, filesystem, queue and Redis bootstrappers.
 - Single-database tenancy (`BelongsToTenant`), resource syncing, tenant impersonation and user impersonation tokens.

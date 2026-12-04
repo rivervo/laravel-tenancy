@@ -11,11 +11,13 @@ use laravel::foundation::ServiceProvider;
 /// migrations, the tenant migrations and the `tenants:*` commands:
 ///
 /// ```ignore
+/// laravel::db::migrations!(fn tenant_migrations = "database/migrations/tenant");
+///
 /// Application::configure()
 ///     .with_providers(|providers| {
 ///         providers.add(
 ///             TenancyServiceProvider::new()
-///                 .tenant_migrations(laravel::db::migrations!("database/migrations/tenant")),
+///                 .tenant_migrations(tenant_migrations()),
 ///         );
 ///     })
 /// ```
@@ -39,13 +41,15 @@ impl TenancyServiceProvider {
     }
 }
 
+laravel::db::migrations!(fn migrations = "database/migrations");
+
 impl ServiceProvider for TenancyServiceProvider {
     fn config(&self, config: &mut Config, env: &Env) {
         config.discover(env!("CARGO_CRATE_NAME"), env);
     }
 
     fn register(&self, app: &mut Registrar) {
-        app.migrations().add(laravel::db::migrations!("database/migrations"));
+        app.migrations().add(migrations());
         app.discover(env!("CARGO_CRATE_NAME"));
         if let Some(migrations) = &self.tenant_migrations {
             crate::tenancy::set_tenant_migrations(migrations.clone());

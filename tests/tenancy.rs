@@ -14,15 +14,14 @@ async fn posts() -> laravel::Result<String> {
     Ok(format!("{}:{count}", Tenancy::tenant_id().unwrap_or_default()))
 }
 
+laravel::db::migrations!(fn tenant_migrations = "tests/database/migrations/tenant");
+
 fn app() -> Application {
     Application::configure()
         .for_testing(env!("CARGO_MANIFEST_DIR"))
         .with_envs([("DATABASE_URL", "sqlite::memory:")])
         .with_providers(|providers| {
-            providers.add(
-                TenancyServiceProvider::new()
-                    .tenant_migrations(laravel::db::migrations!("tests/database/migrations/tenant")),
-            );
+            providers.add(TenancyServiceProvider::new().tenant_migrations(tenant_migrations()));
         })
         .with_config(|settings, _| {
             let tenancy = settings.section_mut::<TenancyConfig>();
