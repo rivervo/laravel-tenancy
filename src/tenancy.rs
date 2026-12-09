@@ -449,7 +449,7 @@ fn with_database(url: &str, name: &str) -> String {
 
 async fn statement(connection: &str, sql: String) -> laravel::Result<()> {
     laravel::db::connection(connection)?
-        .query(sqlx::AssertSqlSafe(sql))
+        .query(laravel::db::AssertSqlSafe(sql))
         .statement()
         .await?;
     Ok(())

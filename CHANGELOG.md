@@ -4,6 +4,12 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.3.0 — 2026-12-09
+
+- Requires laravel-rust 0.3 (unified database API without sqlx; migrations take `laravel::db::Transaction` instead of `AnyTransaction`). Applications on laravel-rust 0.2 stay on the previous release.
+- Requires laravel-rust-database 0.3, the internal crate of laravel-rust 0.3 this package uses directly.
+- No direct `sqlx` dependency any more: tenant database statements use `laravel::db::AssertSqlSafe`.
+
 ## 0.2.0 — 2026-12-04
 
 - Requires laravel-rust 0.2. Its `laravel::db::migrations!` macro is now declared at module level (`laravel::db::migrations!(fn migrations = "...");`), so applications on laravel-rust 0.1 stay on the previous release.
