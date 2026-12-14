@@ -1,0 +1,29 @@
+{
+  "ports": "stancl/tenancy",
+  "parity": "early",
+  "missing": [
+    "Cache tenancy bootstrapper",
+    "Filesystem tenancy bootstrapper",
+    "Queue tenancy bootstrapper",
+    "Redis tenancy bootstrapper",
+    "Single-database tenancy (BelongsToTenant)",
+    "Resource syncing between central and tenant databases",
+    "Tenant impersonation and user impersonation tokens",
+    "Tenant database users (ManagesDatabaseUsers)",
+    "PostgreSQL schema-per-tenant database manager",
+    "Cached tenant resolvers",
+    "tenants:run, tenants:seed, tenants:rollback and tenants:migrate-fresh commands",
+    "tenancy:install command",
+    "InitializeTenancyByDomainOrSubdomain middleware",
+    "Tenant maintenance mode (CheckTenantForMaintenanceMode)",
+    "Session scoping (ScopeSessions)",
+    "Tenant assets (tenant_asset helper and controller)",
+    "Universal routes feature",
+    "Cross-domain redirect feature",
+    "Tenant config feature",
+    "Telescope tags feature",
+    "Vite bundler feature",
+    "Custom onFail handling for unidentified tenants",
+    "Queued job pipelines for creating and deleting tenant databases"
+  ]
+}
