@@ -4,6 +4,8 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+- Added: `InitializeTenancyByDomainOrSubdomain`, PHP's middleware of the same name. It identifies by subdomain when the hostname is a subdomain of a central domain, and by the whole domain otherwise, so one group of routes serves both `acme.example.com` and a tenant's own `acme.test`. It draws the subdomain line the same way `InitializeTenancyBySubdomain` does since 0.5.1, so `acme.myexample.com` takes the whole-domain branch rather than identifying the `acme` tenant.
+
 ## 0.6.0 — 2026-12-30
 
 - Requires laravel-rust 0.7 (no code changes), including laravel-rust-database 0.7. Applications on laravel-rust 0.5 stay on 0.5.1, which has the same subdomain fix. This release covers both laravel-rust 0.6 and 0.7.
