@@ -43,7 +43,12 @@ impl Middleware for InitializeTenancyBySubdomain {
         let central = config::current().central_domains;
         let is_central = central.contains(&hostname);
         let not_a_domain = parts.len() == 1 || parts.iter().all(|part| part.parse::<f64>().is_ok());
-        let third_party = !central.iter().any(|domain| hostname.ends_with(domain.as_str()));
+        // a subdomain of a central domain ends with "." + that domain: `myexample.com` is not under `example.com`
+        let third_party = !central.iter().any(|domain| {
+            hostname
+                .strip_suffix(domain.as_str())
+                .is_some_and(|rest| rest.ends_with('.'))
+        });
         if is_central || not_a_domain || third_party {
             return Err(TenantCouldNotBeIdentified::not_a_subdomain(&hostname).into());
         }

@@ -148,6 +148,7 @@ The tests create SQLite tenant databases under `database/` and delete them.
 - Tenancy is initialized around the request (`Tenancy::run`), and ends with it; there's no global `tenancy()->initialize()` / `end()` state.
 - Tenants and domains are created with `Tenancy::create_tenant`, `create_domain` and `delete_tenant`, which run the database jobs synchronously, as PHP's default (unqueued) pipelines do.
 - Template connections must be given as a URL.
+- `InitializeTenancyBySubdomain` accepts only real subdomains of a central domain: with `example.com` central, `myexample.com` and `acme.myexample.com` are refused. PHP checks only that the hostname ends with the central domain's text, so it accepts both.
 - Unidentified tenants fail with an error rather than an `$onFail` callback.
 
 ## Not yet ported (planned for a later release)

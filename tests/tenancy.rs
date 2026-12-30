@@ -130,6 +130,15 @@ async fn tenants_are_identified_by_domain_subdomain_and_header(app: Application)
         .header("host", "example.com")
         .await
         .assert_status(500);
+    // a domain that only ends with the central domain's letters is not one of its subdomains (#2)
+    app.get("/api/by-subdomain")
+        .header("host", "acme.myexample.com")
+        .await
+        .assert_status(500);
+    app.get("/api/by-subdomain")
+        .header("host", "myexample.com")
+        .await
+        .assert_status(500);
     app.get("/api/by-header")
         .header("X-Tenant", &acme.id)
         .await
