@@ -4,6 +4,11 @@ All notable changes to this package are documented here. The format follows [Kee
 
 ## Unreleased
 
+## 0.6.0 — 2026-12-30
+
+- Requires laravel-rust 0.7 (no code changes), including laravel-rust-database 0.7. Applications on laravel-rust 0.5 stay on 0.5.1, which has the same subdomain fix. This release covers both laravel-rust 0.6 and 0.7.
+- Cargo.lock updated to the latest compatible dependencies.
+
 ## 0.5.1 — 2026-12-30
 
 - Fixed: `InitializeTenancyBySubdomain` treated any hostname that ends with a central domain's text as one of its subdomains, so with `example.com` central, `acme.myexample.com` identified the `acme` tenant. It now requires the dot before the central domain. Thanks @vikramparmar385 for the report, #2.
