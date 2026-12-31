@@ -4,8 +4,9 @@
 use laravel::db::{self, Values};
 use laravel::testing::prelude::*;
 use laravel_tenancy::{
-    InitializeTenancyByDomain, InitializeTenancyByRequestData, InitializeTenancyBySubdomain,
-    PreventAccessFromCentralDomains, Tenancy, TenancyConfig, TenancyServiceProvider, Tenant,
+    InitializeTenancyByDomain, InitializeTenancyByDomainOrSubdomain, InitializeTenancyByRequestData,
+    InitializeTenancyBySubdomain, PreventAccessFromCentralDomains, Tenancy, TenancyConfig, TenancyServiceProvider,
+    Tenant,
 };
 use serde_json::{Map, json};
 
@@ -35,6 +36,9 @@ fn app() -> Application {
                 route
                     .get("/by-subdomain", posts)
                     .middleware(InitializeTenancyBySubdomain::default());
+                route
+                    .get("/by-domain-or-subdomain", posts)
+                    .middleware(InitializeTenancyByDomainOrSubdomain::default());
                 route
                     .get("/by-header", posts)
                     .middleware(InitializeTenancyByRequestData::default());
@@ -157,6 +161,45 @@ async fn tenants_are_identified_by_domain_subdomain_and_header(app: Application)
         .header("host", "acme.test")
         .await
         .assert_ok();
+    Tenancy::delete_tenant(acme).await?;
+    Ok(())
+}
+
+#[laravel::test(app = app)]
+async fn one_middleware_identifies_by_domain_or_subdomain(app: Application) -> laravel::Result<()> {
+    let acme = tenant("acme").await;
+    insert_post(&acme, "Hello").await;
+    Tenancy::create_domain(&acme, "Acme.Test").await?;
+    Tenancy::create_domain(&acme, "acme").await?;
+    let expected = format!("{}:1", acme.id);
+
+    // a subdomain of a central domain is identified by its subdomain
+    app.get("/api/by-domain-or-subdomain")
+        .header("host", "acme.example.com")
+        .await
+        .assert_ok()
+        .assert_see(&expected);
+    // every other hostname is identified by the whole domain
+    app.get("/api/by-domain-or-subdomain")
+        .header("host", "acme.test")
+        .await
+        .assert_ok()
+        .assert_see(&expected);
+    // a central domain is not a tenant's
+    app.get("/api/by-domain-or-subdomain")
+        .header("host", "example.com")
+        .await
+        .assert_status(500);
+    // `myexample.com` is not under `example.com` (#2), so it is looked up whole and not found,
+    // rather than identifying the `acme` tenant through the subdomain branch
+    app.get("/api/by-domain-or-subdomain")
+        .header("host", "acme.myexample.com")
+        .await
+        .assert_status(500);
+    app.get("/api/by-domain-or-subdomain")
+        .header("host", "unknown.test")
+        .await
+        .assert_status(500);
     Tenancy::delete_tenant(acme).await?;
     Ok(())
 }

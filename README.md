@@ -75,6 +75,7 @@ routing.web(|route| {
 | --- | --- |
 | `InitializeTenancyByDomain` | the request's domain, in the `domains` table |
 | `InitializeTenancyBySubdomain::default()` | the subdomain of a central domain, such as `acme` in `acme.example.com` |
+| `InitializeTenancyByDomainOrSubdomain::default()` | the subdomain when the hostname is a subdomain of a central domain, and the whole domain otherwise |
 | `InitializeTenancyByPath` | the first path segment, as in `/{tenant}/dashboard` |
 | `InitializeTenancyByRequestData::default()` | the `X-Tenant` header or the `tenant` query parameter |
 | `PreventAccessFromCentralDomains` | gives central domains a `404` |
@@ -148,7 +149,7 @@ The tests create SQLite tenant databases under `database/` and delete them.
 - Tenancy is initialized around the request (`Tenancy::run`), and ends with it; there's no global `tenancy()->initialize()` / `end()` state.
 - Tenants and domains are created with `Tenancy::create_tenant`, `create_domain` and `delete_tenant`, which run the database jobs synchronously, as PHP's default (unqueued) pipelines do.
 - Template connections must be given as a URL.
-- `InitializeTenancyBySubdomain` accepts only real subdomains of a central domain: with `example.com` central, `myexample.com` and `acme.myexample.com` are refused. PHP checks only that the hostname ends with the central domain's text, so it accepts both.
+- `InitializeTenancyBySubdomain` accepts only real subdomains of a central domain: with `example.com` central, `myexample.com` and `acme.myexample.com` are refused. PHP checks only that the hostname ends with the central domain's text, so it accepts both. `InitializeTenancyByDomainOrSubdomain` draws the same line, so those two hostnames take its whole-domain branch and are looked up in the `domains` table; PHP sends them to its subdomain branch.
 - Unidentified tenants fail with an error rather than an `$onFail` callback.
 
 ## Not yet ported (planned for a later release)

@@ -1,5 +1,6 @@
 //! The identification middleware: `InitializeTenancyByDomain`, `InitializeTenancyBySubdomain`,
-//! `InitializeTenancyByPath`, `InitializeTenancyByRequestData` and `PreventAccessFromCentralDomains`.
+//! `InitializeTenancyByDomainOrSubdomain`, `InitializeTenancyByPath`, `InitializeTenancyByRequestData`
+//! and `PreventAccessFromCentralDomains`.
 
 use laravel::http::{Middleware, Next, Request, Response};
 
@@ -15,6 +16,16 @@ fn host(request: &Request) -> String {
 
 async fn run(tenant: Tenant, request: Request, next: Next) -> laravel::Result<Response> {
     Tenancy::run(&tenant, next.run(request)).await
+}
+
+/// Whether the hostname is a subdomain of a central domain: a subdomain ends with "." + that
+/// domain, so `acme.example.com` is one of `example.com`'s and `myexample.com` is not.
+fn is_subdomain_of_central(hostname: &str) -> bool {
+    config::current().central_domains.iter().any(|domain| {
+        hostname
+            .strip_suffix(domain.as_str())
+            .is_some_and(|rest| rest.ends_with('.'))
+    })
 }
 
 /// Identifies the tenant by the request's domain: `InitializeTenancyByDomain`.
@@ -43,18 +54,36 @@ impl Middleware for InitializeTenancyBySubdomain {
         let central = config::current().central_domains;
         let is_central = central.contains(&hostname);
         let not_a_domain = parts.len() == 1 || parts.iter().all(|part| part.parse::<f64>().is_ok());
-        // a subdomain of a central domain ends with "." + that domain: `myexample.com` is not under `example.com`
-        let third_party = !central.iter().any(|domain| {
-            hostname
-                .strip_suffix(domain.as_str())
-                .is_some_and(|rest| rest.ends_with('.'))
-        });
+        let third_party = !is_subdomain_of_central(&hostname);
         if is_central || not_a_domain || third_party {
             return Err(TenantCouldNotBeIdentified::not_a_subdomain(&hostname).into());
         }
         let subdomain = parts.get(self.subdomain_index).copied().unwrap_or_default();
         let tenant = Tenancy::find_by_domain(subdomain).await?;
         run(tenant, request, next).await
+    }
+}
+
+/// Identifies the tenant by its subdomain when the hostname is a subdomain of a central domain,
+/// and by the whole domain otherwise: `InitializeTenancyByDomainOrSubdomain`. It lets one group of
+/// routes serve both `acme.example.com` and a tenant's own `acme.test`.
+#[derive(Debug, Clone, Copy, Default)]
+pub struct InitializeTenancyByDomainOrSubdomain {
+    /// Which part of the hostname is the subdomain, as `InitializeTenancyBySubdomain` takes it:
+    /// `$subdomainIndex`.
+    pub subdomain_index: usize,
+}
+
+impl Middleware for InitializeTenancyByDomainOrSubdomain {
+    async fn handle(&self, request: Request, next: Next) -> laravel::Result<Response> {
+        if is_subdomain_of_central(&host(&request)) {
+            let by_subdomain = InitializeTenancyBySubdomain {
+                subdomain_index: self.subdomain_index,
+            };
+            by_subdomain.handle(request, next).await
+        } else {
+            InitializeTenancyByDomain.handle(request, next).await
+        }
     }
 }
 

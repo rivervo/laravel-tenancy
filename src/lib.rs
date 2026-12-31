@@ -14,8 +14,8 @@ mod tenancy;
 pub use crate::config::TenancyConfig;
 pub use crate::error::{TenantCouldNotBeIdentified, TenantDatabaseError};
 pub use crate::middleware::{
-    InitializeTenancyByDomain, InitializeTenancyByPath, InitializeTenancyByRequestData, InitializeTenancyBySubdomain,
-    PreventAccessFromCentralDomains,
+    InitializeTenancyByDomain, InitializeTenancyByDomainOrSubdomain, InitializeTenancyByPath,
+    InitializeTenancyByRequestData, InitializeTenancyBySubdomain, PreventAccessFromCentralDomains,
 };
 pub use crate::models::{Domain, INTERNAL_PREFIX, Tenant};
 pub use crate::provider::TenancyServiceProvider;
